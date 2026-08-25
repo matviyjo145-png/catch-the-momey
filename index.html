@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🪙 Лови монетки</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:#111;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial,sans-serif;
+    overflow:hidden;
+}
+
+#game{
+    position:relative;
+    width:800px;
+    height:600px;
+    max-width:100vw;
+    max-height:100vh;
+    overflow:hidden;
+    border:4px solid white;
+    border-radius:12px;
+    background:linear-gradient(#55c8ff,#dff7ff);
+}
+
+#score,
+#record,
+#misses,
+#timer,
+#levelText{
+    position:absolute;
+    color:white;
+    font-weight:bold;
+    text-shadow:2px 2px 3px black;
+    z-index:10;
+}
+
+#score{
+    top:15px;
+    left:20px;
+    font-size:28px;
+}
+
+#record{
+    top:55px;
+    left:20px;
+    color:#ffd700;
+    font-size:21px;
+}
+
+#misses{
+    top:85px;
+    left:20px;
+    font-size:18px;
+}
+
+#timer{
+    top:15px;
+    right:20px;
+    font-size:28px;
+}
+
+#levelText{
+    top:50px;
+    right:20px;
+    font-size:18px;
+}
+
+#menuGameButton{
+    position:absolute;
+    top:88px;
+    right:20px;
+    z-index:20;
+    border:none;
+    border-radius:8px;
+    padding:7px 12px;
+    background:#333;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#menuGameButton:hover{
+    background:#555;
+}
+
+#player{
+    position:absolute;
+    bottom:20px;
+    left:350px;
+    width:100px;
+    height:35px;
+    background:#8b4513;
+    border:4px solid #542800;
+    border-radius:0 0 30px 30px;
+    z-index:5;
+}
+
+#player::before{
+    content:"";
+    position:absolute;
+    width:70px;
+    height:10px;
+    left:11px;
+    top:-8px;
+    background:#d2691e;
+    border-radius:50%;
+}
+
+.coin,
+.minus{
+    position:absolute;
+    width:35px;
+    height:35px;
+    z-index:4;
+}
+
+.coin{
+    background:gold;
+    border:3px solid #d99b00;
+    border-radius:50%;
+    box-shadow:0 0 10px rgba(255,215,0,.8);
+}
+
+.coin::after{
+    content:"$";
+    position:absolute;
+    left:8px;
+    top:3px;
+    color:#a66a00;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.minus{
+    background:#ff3030;
+    border:3px solid #b00000;
+    border-radius:50%;
+    box-shadow:0 0 12px rgba(255,0,0,.8);
+    color:white;
+    font-size:30px;
+    font-weight:bold;
+    text-align:center;
+    line-height:27px;
+}
+
+.overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.86);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    z-index:100;
+    overflow:auto;
+    padding:20px;
+}
+
+.menuButton{
+    width:280px;
+    padding:14px;
+    margin:7px;
+    border:none;
+    border-radius:12px;
+    background:#ffd700;
+    color:#111;
+    font-size:23px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.15s;
+}
+
+.menuButton:hover{
+    background:#fff080;
+    transform:scale(1.05);
+}
+
+.smallButton{
+    width:220px;
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    background:#555;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.smallButton:hover{
+    background:#777;
+}
+
+.settingsButton{
+    width:55px;
+    height:45px;
+    margin-top:8px;
+    border:none;
+    border-radius:10px;
+    background:#555;
+    color:white;
+    font-size:25px;
+    cursor:pointer;
+}
+
+#menu h1{
+    margin:0 0 25px;
+    font-size:55px;
+    color:#ffd700;
+    text-shadow:3px 3px 5px black;
+}
+
+#levelsMenu,
+#tutorial,
+#recordMenu,
+#settingsMenu,
+#gameOver,
+#controlsMenu{
+    display:none;
+}
+
+.overlay h1{
+    color:#ffd700;
+    font-size:45px;
+    margin:10px;
+}
+
+#tutorial p{
+    font-size:18px;
+    margin:4px;
+}
+
+.control{
+    display:inline-block;
+    min-width:55px;
+    padding:8px 14px;
+    margin:4px;
+    background:white;
+    color:#111;
+    border-radius:8px;
+    font-size:24px;
+    font-weight:bold;
+}
+
+#recordValue{
+    font-size:22px;
+    line-height:1.8;
+}
+
+#finalScore{
+    font-size:27px;
+}
+
+#finalRecord{
+    font-size:24px;
+}
+
+#starsResult{
+    font-size:55px;
+    min-height:70px;
+    margin:10px;
+    color:#ffd700;
+}
+
+#starsText{
+    font-size:22px;
+}
+
+#newRecord{
+    display:none;
+    color:#ffd700;
+    font-size:28px;
+}
+
+#settingsMenu input{
+    display:block;
+    width:280px;
+    padding:13px;
+    margin:8px auto;
+    border:2px solid #777;
+    border-radius:10px;
+    font-size:17px;
+    outline:none;
+}
+
+.settingText{
+    font-size:22px;
+    margin:10px;
+}
+
+#registrationMessage,
+#loginMessage{
+    min-height:30px;
+    margin:8px;
+    font-size:17px;
+    font-weight:bold;
+}
+
+#controlsMenu{
+    width:100%;
+    height:100%;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+#controlsMenu h1{
+    color:#ffd700;
+    font-size:42px;
+    margin:0 0 15px;
+}
+
+.controlRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:400px;
+    max-width:95%;
+    margin:5px;
+    padding:8px 12px;
+    background:rgba(255,255,255,.08);
+    border-radius:10px;
+}
+
+.controlLabel{
+    font-size:19px;
+    font-weight:bold;
+}
+
+.keyButton{
+    width:120px;
+    padding:9px;
+    border:2px solid #ffd700;
+    border-radius:9px;
+    background:#222;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.keyButton.waiting{
+    background:#ffd700;
+    color:#111;
+}
+
+@media(max-width:600px){
+    #game{
+        width:100vw;
+        height:100vh;
+        border-width:2px;
+        border-radius:0;
+    }
+
+    #menu h1{
+        font-size:38px;
+    }
+
+    .overlay h1{
+        font-size:34px;
+    }
+
+    .menuButton{
+        width:250px;
+        font-size:20px;
+    }
+
+    #score{
+        font-size:21px;
+    }
+
+    #record{
+        font-size:16px;
+    }
+
+    #misses{
+        font-size:15px;
+    }
+
+    #timer{
+        font-size:21px;
+    }
+
+    #levelText{
+        font-size:15px;
+    }
+
+    #menuGameButton{
+        top:112px;
+        right:10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<!-- ================= ГОЛОВНЕ МЕНЮ ================= -->
+
+<div id="menu" class="overlay">
+
+    <h1>🪙 ЛОВИ МОНЕТКИ</h1>
+
+    <button class="menuButton" onclick="startGame()">
+        🎮 Грати
+    </button>
+
+    <button class="menuButton" onclick="openLevels()">
+        🎯 Рівні
+    </button>
+
+    <button class="menuButton" onclick="openTutorialInfo()">
+        📖 Туторіал
+    </button>
+
+    <button class="menuButton" onclick="openRecord()">
+        🏆 Рекорди
+    </button>
+
+    <button class="settingsButton" onclick="openSettings()">
+        ⚙️
+    </button>
+
+</div>
+
+<!-- ================= РІВНІ ================= -->
+
+<div id="levelsMenu" class="overlay">
+
+    <h1>🎯 РІВНІ</h1>
+
+    <button class="menuButton" onclick="selectLevel(1)">
+        🟢 Рівень 1
+    </button>
+
+    <button id="level2Button" class="menuButton"
+            onclick="selectLevel(2)">
+        🟡 Рівень 2 🔒
+    </button>
+
+    <button id="level3Button" class="menuButton"
+            onclick="selectLevel(3)">
+        🔴 Рівень 3 🔒
+    </button>
+
+    <button id="level4Button" class="menuButton"
+            onclick="selectLevel(4)">
+        🔵 Рівень 4 🔒
+    </button>
+
+    <button id="level5Button" class="menuButton"
+            onclick="selectLevel(5)">
+        🟣 Рівень 5 🔒
+    </button>
+
+    <button id="level6Button" class="menuButton"
+            onclick="selectLevel(6)">
+        🟠 Рівень 6 🔒
+    </button>
+
+    <button class="menuButton" onclick="backToMenu()">
+        ◀ Назад
+    </button>
+
+</div>
+
+<!-- ================= ТУТОРІАЛ ================= -->
+
+<div id="tutorial" class="overlay">
+
+    <h1>📖 ТУТОРІАЛ</h1>
+
+    <p>Керуй кошиком:</p>
+
+    <p>
+        <span class="control">A</span> ← Вліво
+        <span class="control">D</span> → Вправо
+    </p>
+
+    <p>⬅️ ➡️ Також можна використовувати стрілки.</p>
+
+    <p>🪙 Монетка = +1 бал</p>
+    <p>🔴 Мінус = −2 бали</p>
+    <p>❌ Якщо монетка впала — це промах.</p>
+
+    <p>🟢 Рівень 1 — 2:00</p>
+    <p>🟡 Рівень 2 — 1:30</p>
+    <p>🔴 Рівень 3 — 1:00</p>
+    <p>🔵 Рівень 4 — 1:30</p>
+    <p>🟣 Рівень 5 — 1:30</p>
+    <p>🟠 Рівень 6 — 1:00</p>
+
+    <p>⭐ 0–33 = 1 зірка</p>
+    <p>⭐⭐ 34–75 = 2 зірки</p>
+    <p>⭐⭐⭐ 76+ = 3 зірки</p>
+
+    <button class="menuButton" onclick="backToMenu()">
+        ◀ Назад
+    </button>
+
+</div>
+
+<!-- ================= РЕКОРДИ ================= -->
+
+<div id="recordMenu" class="overlay">
+
+    <h1>🏆 РЕКОРДИ</h1>
+
+    <div id="recordValue">
+
+        🟢 Рівень 1:
+        <span id="record1">0</span><br>
+
+        🟡 Рівень 2:
+        <span id="record2">0</span><br>
+
+        🔴 Рівень 3:
+        <span id="record3">0</span><br>
+
+        🔵 Рівень 4:
+        <span id="record4">0</span><br>
+
+        🟣 Рівень 5:
+        <span id="record5">0</span><br>
+
+        🟠 Рівень 6:
+        <span id="record6">0</span>
+
+    </div>
+
+    <button class="menuButton" onclick="backToMenu()">
+        ◀ Назад
+    </button>
+
+</div>
+
+<!-- ================= НАЛАШТУВАННЯ ================= -->
+
+<div id="settingsMenu" class="overlay">
+
+    <h1>⚙️ НАЛАШТУВАННЯ</h1>
+
+    <div id="accountMenu">
+
+        <button class="menuButton" onclick="showLogin()">
+            🔐 Вхід
+        </button>
+
+        <button class="menuButton" onclick="showRegistration()">
+            📝 Реєстрація
+        </button>
+
+        <button class="menuButton" onclick="openControls()">
+            🎮 Керування
+        </button>
+
+        <button class="menuButton" onclick="backToMenu()">
+            ◀ Назад
+        </button>
+
+    </div>
+
+    <div id="loginForm" style="display:none">
+
+        <div class="settingText">🔐 Вхід</div>
+
+        <input id="loginUsername"
+               type="text"
+               placeholder="Ім'я користувача">
+
+        <input id="loginPassword"
+               type="password"
+               placeholder="Пароль">
+
+        <button class="menuButton" onclick="loginAccount()">
+            🔐 Увійти
+        </button>
+
+        <button class="menuButton" onclick="showAccountMenu()">
+            ◀ Назад
+        </button>
+
+        <div id="loginMessage"></div>
+
+    </div>
+
+    <div id="registrationForm" style="display:none">
+
+        <div class="settingText">📝 Реєстрація</div>
+
+        <input id="usernameInput"
+               type="text"
+               placeholder="Ім'я користувача">
+
+        <input id="passwordInput"
+               type="password"
+               placeholder="Пароль">
+
+        <button class="menuButton" onclick="registerAccount()">
+            📝 Зареєструватися
+        </button>
+
+        <button class="menuButton" onclick="showAccountMenu()">
+            ◀ Назад
+        </button>
+
+        <div id="registrationMessage"></div>
+
+    </div>
+
+    <div id="accountInfo" style="display:none">
+
+        <div class="settingText">
+            👤 Ви увійшли як:
+        </div>
+
+        <div class="settingText">
+            <strong id="accountName"></strong>
+        </div>
+
+        <button class="menuButton" onclick="logoutAccount()">
+            🚪 Вийти
+        </button>
+
+        <button class="menuButton" onclick="showAccountMenu()">
+            ◀ Назад
+        </button>
+
+    </div>
+
+    <!-- КЕРУВАННЯ -->
+
+    <div id="controlsMenu">
+
+        <h1>🎮 КЕРУВАННЯ</h1>
+
+        <div class="controlRow">
+            <span class="controlLabel">⬅️ Вліво</span>
+
+            <button id="leftKeyButton"
+                    class="keyButton"
+                    onclick="changeControl('left')">
+                A
+            </button>
+        </div>
+
+        <div class="controlRow">
+            <span class="controlLabel">➡️ Вправо</span>
+
+            <button id="rightKeyButton"
+                    class="keyButton"
+                    onclick="changeControl('right')">
+                D
+            </button>
+        </div>
+
+        <div class="controlInfo">
+            Натисни кнопку, потім натисни потрібну клавішу.
+        </div>
+
+        <button class="menuButton" onclick="resetControls()">
+            🔄 Скинути керування
+        </button>
+
+        <button class="menuButton" onclick="showAccountMenu()">
+            ◀ Назад
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ================= ІГРОВИЙ ІНТЕРФЕЙС ================= -->
+
+<div id="score">🪙 Монетки: 0</div>
+<div id="record">🏆 Рекорд: 0</div>
+<div id="misses">❌ Промахи: 0 / 10</div>
+<div id="timer">⏱️ 2:00</div>
+<div id="levelText">🎯 Рівень 1</div>
+
+<button id="menuGameButton" onclick="confirmBackToMenu()">
+    🏠 Меню
+</button>
+
+<div id="player"></div>
+
+<!-- ================= КІНЕЦЬ ГРИ ================= -->
+
+<div id="gameOver" class="overlay">
+
+    <h1>🎉 РІВЕНЬ ЗАВЕРШЕНО!</h1>
+
+    <p id="finalScore"></p>
+
+    <div id="starsResult">⭐</div>
+
+    <div id="starsText"></div>
+
+    <p id="finalRecord"></p>
+
+    <p id="newRecord">
+        🏆 НОВИЙ РЕКОРД! 🏆
+    </p>
+
+    <p id="unlockText"></p>
+
+    <button class="menuButton" onclick="restartGame()">
+        🔄 Грати ще раз
+    </button>
+
+    <button class="menuButton" onclick="openLevelsFromGameOver()">
+        🎯 Рівні
+    </button>
+
+    <button class="menuButton" onclick="backToMenu()">
+        🏠 Головне меню
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+/* =====================================================
+   ЕЛЕМЕНТИ
+===================================================== */
+
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+
+const scoreText = document.getElementById("score");
+const recordText = document.getElementById("record");
+const missesText = document.getElementById("misses");
+const timerText = document.getElementById("timer");
+const levelText = document.getElementById("levelText");
+
+const menu = document.getElementById("menu");
+const levelsMenu = document.getElementById("levelsMenu");
+const tutorial = document.getElementById("tutorial");
+const recordMenu = document.getElementById("recordMenu");
+const settingsMenu = document.getElementById("settingsMenu");
+const gameOver = document.getElementById("gameOver");
+
+const level2Button = document.getElementById("level2Button");
+const level3Button = document.getElementById("level3Button");
+const level4Button = document.getElementById("level4Button");
+const level5Button = document.getElementById("level5Button");
+const level6Button = document.getElementById("level6Button");
+
+
+/* =====================================================
+   РЕКОРДИ
+===================================================== */
+
+let records = {};
+
+for(let i=1;i<=6;i++){
+    records[i] =
+        Number(localStorage.getItem("coinGameRecord"+i)) || 0;
+}
+
+
+/* =====================================================
+   ЗІРКИ
+===================================================== */
+
+let levelStars = {};
+
+for(let i=1;i<=6;i++){
+    levelStars[i] =
+        Number(localStorage.getItem("coinGameStars"+i)) || 0;
+}
+
+
+/* =====================================================
+   ВІДКРИТТЯ РІВНІВ
+===================================================== */
+
+let level2Unlocked =
+    localStorage.getItem("level2Unlocked")==="true";
+
+let level3Unlocked =
+    localStorage.getItem("level3Unlocked")==="true";
+
+let level4Unlocked =
+    localStorage.getItem("level4Unlocked")==="true";
+
+let level5Unlocked =
+    localStorage.getItem("level5Unlocked")==="true";
+
+let level6Unlocked =
+    localStorage.getItem("level6Unlocked")==="true";
+
+
+/* =====================================================
+   ЗМІННІ ГРИ
+===================================================== */
+
+let playerX = 350;
+let score = 0;
+let misses = 0;
+
+let gameRunning = false;
+let currentLevel = 1;
+
+let coinSpeed = 3;
+let spawnDelay = 900;
+let minusChance = 0.20;
+let timeLeft = 120;
+let maxMisses = 10;
+
+let timerInterval = null;
+let spawnTimeout = null;
+
+let leftPressed = false;
+let rightPressed = false;
+
+let animationRunning = false;
+
+
+/* =====================================================
+   КЕРУВАННЯ
+===================================================== */
+
+const defaultControls = {
+    left:"KeyA",
+    right:"KeyD"
+};
+
+let controls = {
+    left:localStorage.getItem("controlLeft") ||
+         defaultControls.left,
+
+    right:localStorage.getItem("controlRight") ||
+          defaultControls.right
+};
+
+let waitingForControl = null;
+
+
+function getKeyName(code){
+
+    const names = {
+        KeyA:"A",
+        KeyB:"B",
+        KeyC:"C",
+        KeyD:"D",
+        KeyE:"E",
+        KeyF:"F",
+        KeyG:"G",
+        KeyH:"H",
+        KeyI:"I",
+        KeyJ:"J",
+        KeyK:"K",
+        KeyL:"L",
+        KeyM:"M",
+        KeyN:"N",
+        KeyO:"O",
+        KeyP:"P",
+        KeyQ:"Q",
+        KeyR:"R",
+        KeyS:"S",
+        KeyT:"T",
+        KeyU:"U",
+        KeyV:"V",
+        KeyW:"W",
+        KeyX:"X",
+        KeyY:"Y",
+        KeyZ:"Z",
+        ArrowLeft:"←",
+        ArrowRight:"→",
+        Space:"Пробіл"
+    };
+
+    return names[code] || code;
+}
+
+
+function saveControls(){
+
+    localStorage.setItem(
+        "controlLeft",
+        controls.left
+    );
+
+    localStorage.setItem(
+        "controlRight",
+        controls.right
+    );
+}
+
+
+function updateControlButtons(){
+
+    document.getElementById("leftKeyButton")
+        .textContent = getKeyName(controls.left);
+
+    document.getElementById("rightKeyButton")
+        .textContent = getKeyName(controls.right);
+}
+
+
+function changeControl(type){
+
+    waitingForControl = type;
+
+    document
+        .querySelectorAll(".keyButton")
+        .forEach(button=>{
+            button.classList.remove("waiting");
+        });
+
+    const id =
+        type==="left"
+        ? "leftKeyButton"
+        : "rightKeyButton";
+
+    const button = document.getElementById(id);
+
+    button.classList.add("waiting");
+    button.textContent = "Натисни...";
+}
+
+
+function resetControls(){
+
+    controls = {
+        left:defaultControls.left,
+        right:defaultControls.right
+    };
+
+    saveControls();
+    updateControlButtons();
+
+    alert("✅ Керування скинуто!");
+}
+
+
+function openControls(){
+
+    document.getElementById("accountMenu").style.display="none";
+    document.getElementById("loginForm").style.display="none";
+    document.getElementById("registrationForm").style.display="none";
+    document.getElementById("accountInfo").style.display="none";
+    document.getElementById("controlsMenu").style.display="flex";
+
+    updateControlButtons();
+}
+
+
+/* =====================================================
+   ЗВУК
+===================================================== */
+
+let audioContext = null;
+
+
+function getAudio(){
+
+    if(!audioContext){
+
+        audioContext =
+            new(window.AudioContext ||
+            window.webkitAudioContext)();
+    }
+
+    if(audioContext.state==="suspended"){
+        audioContext.resume();
+    }
+
+    return audioContext;
+}
+
+
+function playCoinSound(){
+
+    try{
+
+        const ctx = getAudio();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type="sine";
+
+        osc.frequency.setValueAtTime(
+            900,
+            ctx.currentTime
+        );
+
+        osc.frequency.exponentialRampToValueAtTime(
+            1500,
+            ctx.currentTime+0.08
+        );
+
+        gain.gain.setValueAtTime(
+            0.25,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            ctx.currentTime+0.18
+        );
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime+0.18);
+
+    }catch(e){}
+}
+
+
+function playMinusSound(){
+
+    try{
+
+        const ctx = getAudio();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type="sawtooth";
+
+        osc.frequency.setValueAtTime(
+            180,
+            ctx.currentTime
+        );
+
+        osc.frequency.exponentialRampToValueAtTime(
+            90,
+            ctx.currentTime+0.12
+        );
+
+        gain.gain.setValueAtTime(
+            0.3,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            ctx.currentTime+0.25
+        );
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime+0.25);
+
+    }catch(e){}
+}
+
+
+function playEndSound(){
+
+    try{
+
+        const ctx = getAudio();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type="square";
+
+        osc.frequency.setValueAtTime(
+            600,
+            ctx.currentTime
+        );
+
+        osc.frequency.exponentialRampToValueAtTime(
+            1500,
+            ctx.currentTime+0.1
+        );
+
+        gain.gain.setValueAtTime(
+            0.3,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            ctx.currentTime+0.3
+        );
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime+0.3);
+
+    }catch(e){}
+}
+
+
+/* =====================================================
+   КЛАВІАТУРА
+===================================================== */
+
+document.addEventListener("keydown", e=>{
+
+    if(waitingForControl){
+
+        e.preventDefault();
+
+        const newKey = e.code;
+
+        const alreadyUsed =
+            Object.keys(controls).some(key =>
+                key !== waitingForControl &&
+                controls[key] === newKey
+            );
+
+        if(alreadyUsed){
+
+            alert("⚠️ Ця клавіша вже використовується!");
+            return;
+        }
+
+        controls[waitingForControl] = newKey;
+
+        saveControls();
+
+        waitingForControl = null;
+
+        document
+            .querySelectorAll(".keyButton")
+            .forEach(button=>{
+                button.classList.remove("waiting");
+            });
+
+        updateControlButtons();
+
+        return;
+    }
+
+    if(!gameRunning) return;
+
+    if(e.code===controls.left){
+        leftPressed=true;
+        e.preventDefault();
+    }
+
+    if(e.code===controls.right){
+        rightPressed=true;
+        e.preventDefault();
+    }
+
+});
+
+
+document.addEventListener("keyup", e=>{
+
+    if(e.code===controls.left){
+        leftPressed=false;
+    }
+
+    if(e.code===controls.right){
+        rightPressed=false;
+    }
+
+});
+
+
+/* =====================================================
+   РУХ ГРАВЦЯ
+===================================================== */
+
+function movePlayer(){
+
+    if(!gameRunning) return;
+
+    if(leftPressed){
+        playerX -= 8;
+    }
+
+    if(rightPressed){
+        playerX += 8;
+    }
+
+    if(playerX < 0){
+        playerX=0;
+    }
+
+    const maxX =
+        game.clientWidth -
+        player.offsetWidth;
+
+    if(playerX > maxX){
+        playerX=maxX;
+    }
+
+    player.style.left =
+        playerX+"px";
+
+    requestAnimationFrame(movePlayer);
+}
+
+
+/* =====================================================
+   НАЛАШТУВАННЯ РІВНЯ
+===================================================== */
+
+function setupLevel(){
+
+    maxMisses=10;
+
+    if(currentLevel===1){
+
+        coinSpeed=3;
+        spawnDelay=900;
+        minusChance=0.20;
+        timeLeft=120;
+
+    }else if(currentLevel===2){
+
+        coinSpeed=4;
+        spawnDelay=750;
+        minusChance=0.25;
+        timeLeft=90;
+
+    }else if(currentLevel===3){
+
+        coinSpeed=5;
+        spawnDelay=600;
+        minusChance=0.35;
+        timeLeft=60;
+
+    }else if(currentLevel===4){
+
+        coinSpeed=6;
+        spawnDelay=500;
+        minusChance=0.40;
+        timeLeft=90;
+        maxMisses=8;
+
+    }else if(currentLevel===5){
+
+        coinSpeed=7;
+        spawnDelay=400;
+        minusChance=0.45;
+        timeLeft=90;
+        maxMisses=5;
+
+    }else if(currentLevel===6){
+
+        /* ==========================================
+           РІВЕНЬ 6
+           1:00
+           максимум 5 промахів
+           швидкість 7
+           спавн кожні 350 мс
+           шанс мінуса 50%
+        ========================================== */
+
+        coinSpeed=7;
+        spawnDelay=350;
+        minusChance=0.50;
+        timeLeft=60;
+        maxMisses=5;
+    }
+
+    levelText.textContent =
+        "🎯 Рівень "+currentLevel;
+
+    recordText.textContent =
+        "🏆 Рекорд: "+records[currentLevel];
+}
+
+
+/* =====================================================
+   СПАВН ОБ'ЄКТА
+===================================================== */
+
+function spawnObject(){
+
+    if(!gameRunning) return;
+
+    const object =
+        document.createElement("div");
+
+    const isMinus =
+        Math.random() < minusChance;
+
+    if(isMinus){
+
+        object.classList.add("minus");
+        object.textContent="−";
+
+    }else{
+
+        object.classList.add("coin");
+    }
+
+    const maxLeft =
+        game.clientWidth - 35;
+
+    object.style.left =
+        Math.random()*maxLeft+"px";
+
+    object.style.top="-40px";
+
+    game.appendChild(object);
+
+    let objectY=-40;
+
+    function fall(){
+
+        if(!gameRunning){
+
+            object.remove();
+            return;
+        }
+
+        objectY += coinSpeed;
+
+        object.style.top =
+            objectY+"px";
+
+        const objectLeft =
+            parseFloat(object.style.left);
+
+        const objectRight =
+            objectLeft+35;
+
+        const playerLeft =
+            playerX;
+
+        const playerRight =
+            playerX+
+            player.offsetWidth;
+
+        const playerTop =
+            game.clientHeight-
+            20-
+            player.offsetHeight;
+
+        const objectBottom =
+            objectY+35;
+
+        /* ЗІТКНЕННЯ */
+
+        if(
+            objectBottom>=playerTop &&
+            objectY<=playerTop+
+                player.offsetHeight &&
+            objectRight>=playerLeft &&
+            objectLeft<=playerRight
+        ){
+
+            if(isMinus){
+
+                score-=2;
+
+                if(score<0){
+                    score=0;
+                }
+
+                playMinusSound();
+
+            }else{
+
+                score++;
+                playCoinSound();
+            }
+
+            scoreText.textContent =
+                "🪙 Монетки: "+score;
+
+            object.remove();
+
+            return;
+        }
+
+        /* ПРОМАХ */
+
+        if(objectY>game.clientHeight){
+
+            if(!isMinus){
+
+                misses++;
+
+                missesText.textContent =
+                    "❌ Промахи: "+
+                    misses+
+                    " / "+
+                    maxMisses;
+
+                if(misses>=maxMisses){
+
+                    object.remove();
+                    endGame();
+                    return;
+                }
+            }
+
+            object.remove();
+            return;
+        }
+
+        requestAnimationFrame(fall);
+    }
+
+    requestAnimationFrame(fall);
+}
+
+
+/* =====================================================
+   ЦИКЛ СПАВНУ
+===================================================== */
+
+function spawnLoop(){
+
+    if(!gameRunning) return;
+
+    spawnObject();
+
+    spawnTimeout =
+        setTimeout(
+            spawnLoop,
+            spawnDelay
+        );
+}
+
+
+/* =====================================================
+   ТАЙМЕР
+===================================================== */
+
+function updateTimer(){
+
+    const minutes =
+        Math.floor(timeLeft/60);
+
+    const seconds =
+        timeLeft%60;
+
+    timerText.textContent =
+        "⏱️ "+
+        minutes+
+        ":"+
+        String(seconds).padStart(2,"0");
+
+    if(timeLeft<=0){
+
+        endGame();
+        return;
+    }
+
+    timeLeft--;
+}
+
+
+function startTimer(){
+
+    clearInterval(timerInterval);
+
+    updateTimer();
+
+    timerInterval =
+        setInterval(
+            updateTimer,
+            1000
+        );
+}
+
+
+/* =====================================================
+   ПОЧАТОК РІВНЯ
+===================================================== */
+
+function startSelectedLevel(){
+
+    hideAllMenus();
+
+    document
+        .querySelectorAll(".coin,.minus")
+        .forEach(o=>o.remove());
+
+    setupLevel();
+
+    score=0;
+    misses=0;
+
+    playerX =
+        Math.max(
+            0,
+            (game.clientWidth -
+            player.offsetWidth)/2
+        );
+
+    leftPressed=false;
+    rightPressed=false;
+
+    gameRunning=true;
+
+    scoreText.textContent =
+        "🪙 Монетки: 0";
+
+    missesText.textContent =
+        "❌ Промахи: 0 / "+
+        maxMisses;
+
+    player.style.left =
+        playerX+"px";
+
+    startTimer();
+    spawnLoop();
+    movePlayer();
+}
+
+
+function startGame(){
+
+    if(level6Unlocked){
+
+        currentLevel=6;
+
+    }else if(level5Unlocked){
+
+        currentLevel=5;
+
+    }else if(level4Unlocked){
+
+        currentLevel=4;
+
+    }else if(level3Unlocked){
+
+        currentLevel=3;
+
+    }else if(level2Unlocked){
+
+        currentLevel=2;
+
+    }else{
+
+        currentLevel=1;
+    }
+
+    startSelectedLevel();
+}
+
+
+/* =====================================================
+   ЗІРКИ
+===================================================== */
+
+function getStars(value){
+
+    if(value>=76) return 3;
+
+    if(value>=34) return 2;
+
+    return 1;
+}
+
+
+function showStars(stars){
+
+    const starsResult =
+        document.getElementById("starsResult");
+
+    const starsText =
+        document.getElementById("starsText");
+
+    if(stars===3){
+
+        starsResult.textContent="⭐⭐⭐";
+
+        starsText.textContent =
+            "🏆 Відмінний результат!";
+
+    }else if(stars===2){
+
+        starsResult.textContent="⭐⭐";
+
+        starsText.textContent =
+            "👍 Хороший результат!";
+
+    }else{
+
+        starsResult.textContent="⭐";
+
+        starsText.textContent =
+            "💪 Спробуй набрати більше!";
+    }
+}
+
+
+/* =====================================================
+   КІНЕЦЬ РІВНЯ
+===================================================== */
+
+function endGame(){
+
+    if(!gameRunning) return;
+
+    gameRunning=false;
+
+    clearInterval(timerInterval);
+    clearTimeout(spawnTimeout);
+
+    leftPressed=false;
+    rightPressed=false;
+
+    document
+        .querySelectorAll(".coin,.minus")
+        .forEach(o=>o.remove());
+
+    playEndSound();
+
+    const stars =
+        getStars(score);
+
+    if(stars>levelStars[currentLevel]){
+
+        levelStars[currentLevel]=stars;
+
+        localStorage.setItem(
+            "coinGameStars"+currentLevel,
+            stars
+        );
+    }
+
+    showStars(stars);
+
+    let unlockText="";
+
+    /* Відкриття наступних рівнів */
+
+    if(currentLevel===1){
+
+        level2Unlocked=true;
+
+        localStorage.setItem(
+            "level2Unlocked",
+            "true"
+        );
+
+        unlockText =
+            "🔓 Відкрито Рівень 2!";
+    }
+
+    if(currentLevel===2){
+
+        level3Unlocked=true;
+
+        localStorage.setItem(
+            "level3Unlocked",
+            "true"
+        );
+
+        unlockText =
+            "🔓 Відкрито Рівень 3!";
+    }
+
+    if(currentLevel===3){
+
+        level4Unlocked=true;
+
+        localStorage.setItem(
+            "level4Unlocked",
+            "true"
+        );
+
+        unlockText =
+            "🔓 Відкрито Рівень 4!";
+    }
+
+    if(currentLevel===4){
+
+        level5Unlocked=true;
+
+        localStorage.setItem(
+            "level5Unlocked",
+            "true"
+        );
+
+        unlockText =
+            "🔓 Відкрито Рівень 5!";
+    }
+
+    if(currentLevel===5){
+
+        level6Unlocked=true;
+
+        localStorage.setItem(
+            "level6Unlocked",
+            "true"
+        );
+
+        unlockText =
+            "🟠 🔓 ВІДКРИТО РІВЕНЬ 6!";
+    }
+
+    /* Рекорд */
+
+    let isNewRecord=false;
+
+    if(score>records[currentLevel]){
+
+        records[currentLevel]=score;
+        isNewRecord=true;
+
+        localStorage.setItem(
+            "coinGameRecord"+currentLevel,
+            score
+        );
+    }
+
+    document.getElementById("finalScore")
+        .textContent =
+        "🪙 Твій результат: "+
+        score+
+        " балів";
+
+    document.getElementById("finalRecord")
+        .textContent =
+        "🏆 Рекорд рівня "+
+        currentLevel+
+        ": "+
+        records[currentLevel];
+
+    document.getElementById("newRecord")
+        .style.display =
+        isNewRecord ? "block" : "none";
+
+    document.getElementById("unlockText")
+        .textContent=unlockText;
+
+    gameOver.style.display="flex";
+
+    updateLevelButtons();
+}
+
+
+/* =====================================================
+   ПОВТОР
+===================================================== */
+
+function restartGame(){
+
+    startSelectedLevel();
+}
+
+
+/* =====================================================
+   МЕНЮ
+===================================================== */
+
+function hideAllMenus(){
+
+    menu.style.display="none";
+    levelsMenu.style.display="none";
+    tutorial.style.display="none";
+    recordMenu.style.display="none";
+    settingsMenu.style.display="none";
+    gameOver.style.display="none";
+
+    document.getElementById("controlsMenu")
+        .style.display="none";
+}
+
+
+function stopGame(){
+
+    gameRunning=false;
+
+    clearInterval(timerInterval);
+    clearTimeout(spawnTimeout);
+
+    leftPressed=false;
+    rightPressed=false;
+
+    document
+        .querySelectorAll(".coin,.minus")
+        .forEach(o=>o.remove());
+}
+
+
+function confirmBackToMenu(){
+
+    if(!gameRunning) return;
+
+    const answer =
+        confirm(
+            "🏠 Вийти з рівня в головне меню?"
+        );
+
+    if(answer){
+
+        backToMenu();
+    }
+}
+
+
+function backToMenu(){
+
+    stopGame();
+
+    hideAllMenus();
+
+    menu.style.display="flex";
+
+    updateLevelButtons();
+}
+
+
+function openLevels(){
+
+    stopGame();
+
+    hideAllMenus();
+
+    levelsMenu.style.display="flex";
+
+    updateLevelButtons();
+}
+
+
+function openLevelsFromGameOver(){
+
+    hideAllMenus();
+
+    levelsMenu.style.display="flex";
+
+    updateLevelButtons();
+}
+
+
+/* =====================================================
+   ВИБІР РІВНЯ
+===================================================== */
+
+function selectLevel(level){
+
+    if(level===2 && !level2Unlocked){
+
+        alert(
+            "🔒 Спочатку пройди Рівень 1!"
+        );
+
+        return;
+    }
+
+    if(level===3 && !level3Unlocked){
+
+        alert(
+            "🔒 Спочатку пройди Рівень 2!"
+        );
+
+        return;
+    }
+
+    if(level===4 && !level4Unlocked){
+
+        alert(
+            "🔒 Спочатку пройди Рівень 3!"
+        );
+
+        return;
+    }
+
+    if(level===5 && !level5Unlocked){
+
+        alert(
+            "🔒 Спочатку пройди Рівень 4!"
+        );
+
+        return;
+    }
+
+    if(level===6 && !level6Unlocked){
+
+        alert(
+            "🔒 Спочатку пройди Рівень 5!"
+        );
+
+        return;
+    }
+
+    currentLevel=level;
+
+    startSelectedLevel();
+}
+
+
+/* =====================================================
+   КНОПКИ РІВНІВ
+===================================================== */
+
+function updateLevelButtons(){
+
+    level2Button.textContent =
+        level2Unlocked
+        ? "🟡 Рівень 2"
+        : "🟡 Рівень 2 🔒";
+
+    level3Button.textContent =
+        level3Unlocked
+        ? "🔴 Рівень 3"
+        : "🔴 Рівень 3 🔒";
+
+    level4Button.textContent =
+        level4Unlocked
+        ? "🔵 Рівень 4"
+        : "🔵 Рівень 4 🔒";
+
+    level5Button.textContent =
+        level5Unlocked
+        ? "🟣 Рівень 5"
+        : "🟣 Рівень 5 🔒";
+
+    level6Button.textContent =
+        level6Unlocked
+        ? "🟠 Рівень 6"
+        : "🟠 Рівень 6 🔒";
+}
+
+
+/* =====================================================
+   ТУТОРІАЛ
+===================================================== */
+
+function openTutorialInfo(){
+
+    stopGame();
+
+    hideAllMenus();
+
+    tutorial.style.display="flex";
+}
+
+
+/* =====================================================
+   РЕКОРДИ
+===================================================== */
+
+function openRecord(){
+
+    stopGame();
+
+    hideAllMenus();
+
+    recordMenu.style.display="flex";
+
+    for(let i=1;i<=6;i++){
+
+        document.getElementById("record"+i)
+            .textContent =
+            records[i]+
+            " — "+
+            "⭐".repeat(levelStars[i]);
+    }
+}
+
+
+/* =====================================================
+   НАЛАШТУВАННЯ
+===================================================== */
+
+function openSettings(){
+
+    stopGame();
+
+    hideAllMenus();
+
+    settingsMenu.style.display="flex";
+
+    showAccountMenu();
+    loadAccount();
+}
+
+
+function showAccountMenu(){
+
+    document.getElementById("accountMenu")
+        .style.display="block";
+
+    document.getElementById("loginForm")
+        .style.display="none";
+
+    document.getElementById("registrationForm")
+        .style.display="none";
+
+    document.getElementById("accountInfo")
+        .style.display="none";
+
+    document.getElementById("controlsMenu")
+        .style.display="none";
+
+    waitingForControl=null;
+
+    document
+        .querySelectorAll(".keyButton")
+        .forEach(button=>{
+            button.classList.remove("waiting");
+        });
+}
+
+
+function showLogin(){
+
+    document.getElementById("accountMenu")
+        .style.display="none";
+
+    document.getElementById("loginForm")
+        .style.display="block";
+
+    document.getElementById("registrationForm")
+        .style.display="none";
+
+    document.getElementById("accountInfo")
+        .style.display="none";
+
+    document.getElementById("controlsMenu")
+        .style.display="none";
+}
+
+
+function showRegistration(){
+
+    document.getElementById("accountMenu")
+        .style.display="none";
+
+    document.getElementById("loginForm")
+        .style.display="none";
+
+    document.getElementById("registrationForm")
+        .style.display="block";
+
+    document.getElementById("accountInfo")
+        .style.display="none";
+
+    document.getElementById("controlsMenu")
+        .style.display="none";
+}
+
+
+/* =====================================================
+   АККАУНТ
+===================================================== */
+
+function registerAccount(){
+
+    const username =
+        document.getElementById(
+            "usernameInput"
+        ).value.trim();
+
+    const password =
+        document.getElementById(
+            "passwordInput"
+        ).value;
+
+    if(username.length<3){
+
+        document.getElementById(
+            "registrationMessage"
+        ).textContent =
+            "❌ Ім'я мінімум 3 символи.";
+
+        return;
+    }
+
+    if(password.length<4){
+
+        document.getElementById(
+            "registrationMessage"
+        ).textContent =
+            "❌ Пароль мінімум 4 символи.";
+
+        return;
+    }
+
+    localStorage.setItem(
+        "gameUsername",
+        username
+    );
+
+    localStorage.setItem(
+        "gamePassword",
+        password
+    );
+
+    localStorage.setItem(
+        "gameLoggedIn",
+        "true"
+    );
+
+    document.getElementById(
+        "accountName"
+    ).textContent=username;
+
+    document.getElementById(
+        "registrationForm"
+    ).style.display="none";
+
+    document.getElementById(
+        "accountInfo"
+    ).style.display="block";
+
+    document.getElementById(
+        "registrationMessage"
+    ).textContent="";
+}
+
+
+function loginAccount(){
+
+    const username =
+        document.getElementById(
+            "loginUsername"
+        ).value.trim();
+
+    const password =
+        document.getElementById(
+            "loginPassword"
+        ).value;
+
+    const savedUsername =
+        localStorage.getItem(
+            "gameUsername"
+        );
+
+    const savedPassword =
+        localStorage.getItem(
+            "gamePassword"
+        );
+
+    if(
+        username===savedUsername &&
+        password===savedPassword
+    ){
+
+        localStorage.setItem(
+            "gameLoggedIn",
+            "true"
+        );
+
+        document.getElementById(
+            "accountName"
+        ).textContent=username;
+
+        document.getElementById(
+            "loginForm"
+        ).style.display="none";
+
+        document.getElementById(
+            "accountInfo"
+        ).style.display="block";
+
+        document.getElementById(
+            "loginMessage"
+        ).textContent="";
+
+    }else{
+
+        document.getElementById(
+            "loginMessage"
+        ).textContent =
+            "❌ Неправильне ім'я або пароль.";
+    }
+}
+
+
+function logoutAccount(){
+
+    localStorage.setItem(
+        "gameLoggedIn",
+        "false"
+    );
+
+    showAccountMenu();
+}
+
+
+function loadAccount(){
+
+    const username =
+        localStorage.getItem(
+            "gameUsername"
+        );
+
+    const loggedIn =
+        localStorage.getItem(
+            "gameLoggedIn"
+        )==="true";
+
+    if(username && loggedIn){
+
+        document.getElementById(
+            "accountMenu"
+        ).style.display="none";
+
+        document.getElementById(
+            "accountInfo"
+        ).style.display="block";
+
+        document.getElementById(
+            "accountName"
+        ).textContent=username;
+
+    }else{
+
+        showAccountMenu();
+    }
+}
+
+
+/* =====================================================
+   ЗАПУСК
+===================================================== */
+
+updateLevelButtons();
+updateControlButtons();
+loadAccount();
+
+</script>
+
+</body>
+</html>
